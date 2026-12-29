@@ -10,11 +10,9 @@ This project does not claim that any single storm was caused by climate change. 
 
 ## Questions
 
-1. On the day a major storm hits, how far below normal are subway, bus, commuter rail and bridge and tunnel trips?
-2. Does travel fall steadily as rain gets heavier, or only past some threshold?
-3. How many extra flights are cancelled at the Port Authority's three airports (JFK, LaGuardia, Newark)?
-4. Can the Port Authority's public monthly totals show these storms, or is daily data needed? (Its public series turned out to end in 2015.)
-5. How often does Central Park get a 2-inch rain day now compared with past decades?
+1. When a major storm hits New York, how much does travel drop on the subway, buses, commuter rail, bridges and tunnels, and at the airports?
+2. Which storms disrupt travel more: heavy rain or snow?
+3. Does travel fall steadily as rain gets heavier, and which way of getting around is hit hardest?
 
 ## Data
 
@@ -107,11 +105,11 @@ See [`results/summary.md`](results/summary.md) for every number, and `results/fi
 
 ### Key findings
 
-- **Snow disrupted travel far more than rain.** The three big snowstorms (Jan 29, 2022; Jan 25, 2026; Feb 23, 2026) cut subway ridership 44% to 79% and MTA bridge and tunnel traffic 57% to 87%. On Feb 23, 2026, all 1,019 scheduled departures from JFK, LaGuardia and Newark were cancelled.
-- **Most heavy-rain days were a modest dent.** On weekdays, rain storms cut subway ridership 5% to 10%. The exception was the Sep 29, 2023 flash flood (8.05" at JFK): subway down 32%, bus 22%, LIRR and Metro-North 24%, and 19% of departures cancelled.
-- **Buses are the most rain-sensitive mode.** On weekdays with 2"+ of rain, bus ridership fell a median 12%, against 6% for the subway and bridges and tunnels.
-- **The Port Authority's public monthly datasets end in December 2015,** so its three airports are measured with daily BTS flight records instead.
-- **Long-term context:** Central Park averaged about 15 days a year with 1"+ of rain in the 2010s, against 8.5 in the 1950s. Days with 2"+ show no clear trend at this single station (2.6 a year in both the 2010s and 2020s so far).
+1. **Big snowstorms shut down travel; most rainstorms only dent it.** The three largest snowstorms since 2022 cut subway ridership by 44% to 79% and car traffic on MTA bridges and tunnels by 57% to 87%. On Feb 23, 2026, every one of the 1,019 flights scheduled to leave JFK, LaGuardia and Newark was cancelled. On a typical weekday rainstorm, subway ridership fell only 5% to 10%.
+
+2. **The big exception is a flash flood during the workweek.** On Friday, Sep 29, 2023, more than 8 inches of rain fell at JFK. Subway ridership dropped 32%, bus ridership 22%, and 19% of flights were cancelled, three to six times the drop on other rainy weekdays.
+
+3. **Buses feel rain the most.** On weekdays with 2 or more inches of rain, bus ridership fell twice as much as subway ridership (12% vs. 6%). Bus riders wait outside and buses get stuck in flooded streets, so rain hits them first.
 
 ## Limits
 

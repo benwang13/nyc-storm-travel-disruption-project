@@ -18,23 +18,79 @@ This project does not claim that any single storm was caused by climate change. 
 
 ## Data
 
-| Source | What it gives | Resolution |
-|---|---|---|
-| NOAA NCEI, GHCN-Daily (Central Park, JFK, LaGuardia, Newark) | Rain, snow, wind gusts | Daily, Central Park back to 1900 |
-| MTA Daily Ridership and Traffic, NY Open Data (`sayj-mze2`) | Subway, bus, LIRR, Metro-North, Access-A-Ride, MTA bridges and tunnels | Daily, from March 2020 |
-| Port Authority of NY & NJ, NY Open Data | Eastbound bridge and tunnel crossings; airport passengers | Monthly, but the public series ends in 2015 |
-| Bureau of Transportation Statistics, on-time performance (optional) | Every scheduled departure from JFK, LGA, EWR and whether it was cancelled | Per flight, summed to daily |
+| Source | What it gives | Resolution | Link |
+|---|---|---|---|
+| NOAA NCEI, GHCN-Daily (Central Park, JFK, LaGuardia, Newark) | Rain, snow, wind gusts | Daily, Central Park back to 1900 | [GHCN-Daily](https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily) · [download API docs](https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation) |
+| MTA Daily Ridership and Traffic, NY Open Data (`sayj-mze2`) | Subway, bus, LIRR, Metro-North, Access-A-Ride, MTA bridges and tunnels | Daily, from March 2020 | [data.ny.gov/d/sayj-mze2](https://data.ny.gov/d/sayj-mze2) |
+| Port Authority of NY & NJ, NY Open Data | Eastbound bridge and tunnel crossings; airport passengers | Monthly, but the public series ends in 2015 | [Crossings](https://data.ny.gov/d/5uvq-7ebw) · [Air passengers](https://data.ny.gov/d/8pkr-4b7t) |
+| Bureau of Transportation Statistics, Reporting Carrier On-Time Performance | Every scheduled departure from JFK, LGA, EWR and whether it was cancelled | Per flight, summed to daily | [BTS on-time data](https://www.transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EFD) |
 
 All of it is public and free. The files are saved in `data/raw/` exactly as downloaded, and [`data/raw/SOURCES.md`](data/raw/SOURCES.md) lists the link and date for each one. The flight file is the one exception: the full government files are too large for GitHub, so it holds daily totals for the three airports.
 
-## Method
+## Methodology
 
-1. **Pick the storms from the weather data.** We define a storm day as any day since January 1, 2022 until when this project is made (December 29, 2026) with at least 2 inches of rain at one of the four NOAA stations, or at least 4 inches of snow in Central Park. The wettest station is used because flash floods are local. Back-to-back storm days are merged into one storm, and the 12 biggest are kept. (Thresholds are in `src/config.py`.)
-2. **Define "normal" for each day.** For each day, the baseline is the median of the same weekday 1 to 4 weeks before and after. Holidays, the Christmas to New Year week, and other wet or snowy days are left out of the baseline, so one storm does not lower the baseline for the next.
-3. **Measure the drop.** Change = actual ÷ baseline − 1. For flights, the measure is the extra share of departures cancelled, in percentage points.
-4. **Rain vs. travel.** Every non-holiday weekday since 2022 is grouped by how much rain fell, and the median change is computed for each group, plus a simple straight-line fit.
-5. **Monthly check.** The script checks whether the Port Authority's monthly totals cover the study period. They currently end in 2015, so they are left out; if newer months are published, the script plots them with storm months marked.
-6. **Long-term context.** Days per year with 1 and 2 inches of rain at Central Park, by decade since 1900.
+The project runs in three stages: **get the data** (`data/raw/`), **process it** into clean daily tables (`01_process_data.ipynb` → `data/processed/`), and **analyze it** (`02_analysis.ipynb` → `results/`). The code for every step is in `src/`, so each number in the results can be traced back to a raw file.
+
+Here's the whole path at a glance:
+
+```
+1. GET      NOAA weather API, NY Open Data (MTA, Port Authority), BTS flight files
+              │  src/download_data.py
+              ▼
+            data/raw/          6 files, each in its source's own layout
+              │  01_process_data.ipynb
+              ▼
+2. PROCESS  data/processed/    4 clean tables, one row per day:
+                               weather, MTA ridership, flights, list of storms
+              │  02_analysis.ipynb
+              ▼
+3. COMBINE  results/daily_anomalies.csv   all tables joined on the date, plus
+                                          each day's change vs. a normal day
+              │
+              ▼
+4. RESULTS  storm table, rain vs. travel table, 6 charts, summary.md
+```
+
+### 1. Getting the data
+
+Every source is free and needs no account or API key. `src/download_data.py` fetched each one on December 29, 2026, and `data/raw/SOURCES.md` lists the exact links.
+
+| Raw file | How it was downloaded | What one row is |
+|---|---|---|
+| `weather_daily.csv` | NOAA NCEI Access Data Service, a web API that returns a CSV for chosen stations, dates and variables (rain, snow, snow depth, wind, gusts) | One station on one day, Oct 1, 2021 to Dec 22, 2026 |
+| `central_park_precip_long.csv` | Same NOAA service, rain only, Central Park since 1900 | One day at Central Park |
+| `mta_daily.csv` | CSV export of the MTA's "Daily Ridership and Traffic" dataset on NY Open Data | One mode (subway, bus, LIRR...) on one day, Mar 2020 to Dec 27, 2026 |
+| `panynj_crossings_monthly.csv`, `panynj_air_passengers_monthly.csv` | CSV exports of the Port Authority's datasets on NY Open Data | One facility, vehicle type or airport in one month; ends Dec 2015 |
+| `flights_daily_nyc.csv` | The Bureau of Transportation Statistics posts one zip file per month with every US domestic flight. The script downloaded only the 24 months around the storms (Nov and Dec 2026 were not posted yet), kept departures from JFK, LaGuardia and Newark, and summed them to one row per airport per day | One airport on one day: flights scheduled, cancelled, average delay (795,370 departures in total) |
+
+The flight file is the only raw file that was trimmed before saving, because the full monthly files total about 800 MB, too large for GitHub.
+
+### 2. Processing: from many layouts to one row per day
+
+Each source arrives in a different shape, so `01_process_data.ipynb` (using `process()` in `src/analyze.py`) cleans each one into a table with **one row per calendar day**, then saves it to `data/processed/`:
+
+- **Weather → `weather_daily.csv`.** The four stations' rows are pivoted side by side. For each day the table keeps the rain at the wettest of the four stations (flash floods are local), which station that was, Central Park's rain and snow, and the strongest wind gust.
+- **MTA → `mta_daily.csv`.** The long table (date, mode, count) is reshaped so each mode becomes its own column. Counts stored as text like "3,612,345" are converted to numbers, and LIRR and Metro-North are added together as commuter rail.
+- **Flights → `flights_daily.csv`.** Per-airport rows become a daily share of departures cancelled, for all three airports together and for each one.
+- **Port Authority monthly.** Subtotal rows are removed and each file is summed by month. Both series end in December 2015, before the study period, so they are checked and then left out.
+- **Storms → `storms.csv`.** From the daily weather table, a storm day is any day since January 1, 2022 with at least 2" of rain at one station or 4" of snow in Central Park. Back-to-back storm days are merged into one storm, and its worst day is kept. Storms are ranked by size (rain ÷ 2" or snow ÷ 4", whichever is bigger), and the 12 biggest are kept.
+
+**Combining the datasets.** The tables are joined on the date. `02_analysis.ipynb` builds one combined daily table, `results/daily_anomalies.csv`, with one row per day from late 2021 to December 2026. Each row holds that day's weather, the count for every MTA mode, the flight cancellation rate, and the comparison with a normal day described next. Every later step reads from this table.
+
+### 3. Comparing each day with a normal day
+
+Ridership changes a lot by weekday and season, so each day is compared with similar days rather than with an overall average:
+
+1. **Leave out unusual days.** Federal holidays, December 23 to January 2, the day after Thanksgiving, and any day with 0.5"+ of rain or 1"+ of snow are left out of other days' baselines.
+2. **Baseline.** A day's "normal" is the median of the same weekday 1, 2, 3 and 4 weeks before and after, which is up to 8 days, and at least 4 are required.
+3. **Change.** Percent change = actual ÷ baseline − 1, for each MTA mode. For flights, the measure is the cancellation rate minus its baseline, in percentage points.
+
+### 4. Producing the results
+
+- **Storm table** (`results/storm_impacts.csv`): the change for each mode on each of the 12 storm days, plus the following day.
+- **Rain vs. travel** (`results/rain_vs_travel.csv`): every non-holiday weekday since 2022 without snow is grouped by rainfall (under 0.1", 0.1–0.5", 0.5–1", 1–2", 2"+), and the median change is computed for each group, plus a straight-line fit of change per inch.
+- **Long-term context:** the days per year with 1"+ and 2"+ of rain at Central Park, by decade since 1900.
+- **Charts and summary:** six figures in `results/figures/`, and `results/summary.md`, which `02_analysis.ipynb` writes with every number quoted below.
 
 ## Results
 

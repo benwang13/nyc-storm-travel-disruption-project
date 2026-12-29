@@ -1,14 +1,12 @@
-# Recent storms and travel disruption in the New York region
+# Analyzing recent storms and travel disruption in the New York region
 
-How much do big rain and snow storms cut travel around New York City, and which ways of getting around are hit hardest? This project measures it day by day for every major storm since 2022, using only free public data from NOAA, the MTA and the Port Authority of New York and New Jersey.
-
-> The raw data was downloaded on December 29, 2026 and is saved in `data/raw/`, with every source link in [`data/raw/SOURCES.md`](data/raw/SOURCES.md).
+How much do big rain and snow storms cut travel around New York City, and which ways of getting around are hit hardest? This project measures it day by day for every major storm since 2022, using only free public data from NOAA, the MTA and the Port Authority of New York and New Jersey. The raw data was downloaded on December 29, 2026 and is saved in `data/raw/`, with every source link in [`data/raw/SOURCES.md`](data/raw/SOURCES.md).
 
 ## Why it matters
 
-Heavy rain is becoming more frequent in the Northeast. NOAA's adaptation of a figure from the Fifth National Climate Assessment shows the frequency of extreme precipitation in the region rising from 1958 to 2022, with the largest rises for the most intense events ([climate.gov](https://www.climate.gov/media/16333)). New York's transit and road network was largely built for an older rainfall climate, so the agencies that run it (the MTA, the Port Authority, NYC DOT and DEP) need to know how much each storm disrupts travel, on which systems, and how quickly travel comes back.
+Heavy rain is becoming more frequent in the Northeast. NOAA's adaptation of a figure from the Fifth National Climate Assessment shows the frequency of extreme precipitation in the region significantly rising from 1958 to 2022, with the largest rises for the most intense events ([climate.gov](https://www.climate.gov/media/16333)). New York's transit and road network was largely built for an older rainfall climate, so the agencies that run it such as the MTA, the Port Authority, NYC DOT and DEP, need to know how much each storm disrupts travel, on which systems, and how quickly travel comes back.
 
-This project does not claim that any single storm was caused by climate change. It measures what recent storms did to travel, and puts that next to the long-term record of heavy-rain days in Central Park.
+This project does not claim that any single storm was caused by climate change. It just measures what recent storms did to travel, and puts that next to the long-term record of heavy-rain days in Central Park.
 
 ## Questions
 
@@ -31,7 +29,7 @@ All of it is public and free. The files are saved in `data/raw/` exactly as down
 
 ## Method
 
-1. **Pick the storms from the weather data, not from memory.** A storm day is any day since January 1, 2022 with at least 2 inches of rain at one of the four NOAA stations, or at least 4 inches of snow in Central Park. The wettest station is used because flash floods are local. Back-to-back storm days are merged into one storm, and the 12 biggest are kept. (Thresholds are in `src/config.py`.)
+1. **Pick the storms from the weather data.** We define a storm day as any day since January 1, 2022 until when this project is made (December 29, 2026) with at least 2 inches of rain at one of the four NOAA stations, or at least 4 inches of snow in Central Park. The wettest station is used because flash floods are local. Back-to-back storm days are merged into one storm, and the 12 biggest are kept. (Thresholds are in `src/config.py`.)
 2. **Define "normal" for each day.** For each day, the baseline is the median of the same weekday 1 to 4 weeks before and after. Holidays, the Christmas to New Year week, and other wet or snowy days are left out of the baseline, so one storm does not lower the baseline for the next.
 3. **Measure the drop.** Change = actual ÷ baseline − 1. For flights, the measure is the extra share of departures cancelled, in percentage points.
 4. **Rain vs. travel.** Every non-holiday weekday since 2022 is grouped by how much rain fell, and the median change is computed for each group, plus a simple straight-line fit.

@@ -1,0 +1,13 @@
+date,kind,rain_max_in,wettest_station,rain_cp_in,snow_in,event_days,event_rain_in,score,weekday,name,label
+2022-01-07,snow,0.38,Central Park,0.38,5.8,1,0.38,1.45,Friday,,"Jan 7, 2022 (Fri), 6"" snow"
+2022-01-29,snow,0.77,Central Park,0.77,7.3,1,0.77,1.825,Saturday,,"Jan 29, 2022 (Sat), 7"" snow"
+2023-04-30,rain,3.09,LaGuardia Airport,2.32,0.0,2,6.14,1.545,Sunday,,"Apr 30, 2023 (Sun), 3.1"" rain"
+2023-09-29,rain,8.05,JFK Airport,5.48,0.0,1,8.05,4.025,Friday,Flash flood (Ophelia remnants),"Sep 29, 2023 (Fri), 8.1"" rain"
+2023-12-18,rain,2.75,Newark Airport,2.21,0.0,1,2.75,1.375,Monday,,"Dec 18, 2023 (Mon), 2.8"" rain"
+2024-03-23,rain,3.66,Central Park,3.66,0.0,1,3.66,1.83,Saturday,,"Mar 23, 2024 (Sat), 3.7"" rain"
+2024-08-18,rain,2.96,LaGuardia Airport,2.29,0.0,1,2.96,1.48,Sunday,,"Aug 18, 2024 (Sun), 3.0"" rain"
+2026-01-25,snow,1.8,Central Park,1.8,11.4,1,1.8,2.85,Sunday,,"Jan 25, 2026 (Sun), 11"" snow"
+2026-02-23,snow,1.52,LaGuardia Airport,1.06,10.9,2,2.4,2.725,Monday,,"Feb 23, 2026 (Mon), 11"" snow"
+2026-08-03,rain,2.75,JFK Airport,1.93,0.0,1,2.75,1.375,Monday,,"Aug 3, 2026 (Mon), 2.8"" rain"
+2026-08-20,rain,2.87,Central Park,2.87,0.0,1,2.87,1.435,Thursday,,"Aug 20, 2026 (Thu), 2.9"" rain"
+2026-11-12,rain,3.56,JFK Airport,1.66,0.0,1,3.56,1.78,Thursday,,"Nov 12, 2026 (Thu), 3.6"" rain"

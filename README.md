@@ -65,7 +65,7 @@ Every source is free and needs no account or API key. `src/download_data.py` fet
 
 The flight file is the only raw file that was trimmed before saving, because the full monthly files total about 800 MB, too large for GitHub.
 
-### 2. Processing: from many layouts to one row per day
+### 2. Processing
 
 Each source arrives in a different shape, so `01_process_data.ipynb` (using `process()` in `src/analyze.py`) cleans each one into a table with **one row per calendar day**, then saves it to `data/processed/`:
 
@@ -75,9 +75,9 @@ Each source arrives in a different shape, so `01_process_data.ipynb` (using `pro
 - **Port Authority monthly.** Subtotal rows are removed and each file is summed by month. Both series end in December 2015, before the study period, so they are checked and then left out.
 - **Storms → `storms.csv`.** From the daily weather table, a storm day is any day since January 1, 2022 with at least 2" of rain at one station or 4" of snow in Central Park. Back-to-back storm days are merged into one storm, and its worst day is kept. Storms are ranked by size (rain ÷ 2" or snow ÷ 4", whichever is bigger), and the 12 biggest are kept.
 
-**Combining the datasets.** The tables are joined on the date. `02_analysis.ipynb` builds one combined daily table, `results/daily_anomalies.csv`, with one row per day from late 2021 to December 2026. Each row holds that day's weather, the count for every MTA mode, the flight cancellation rate, and the comparison with a normal day described next. Every later step reads from this table.
+**Combining the datasets.** This is the most important part!! The tables are joined on the date. `02_analysis.ipynb` builds one combined daily table, `results/daily_anomalies.csv`, with one row per day from late 2021 to December 2026. **Each row holds that day's weather, the count for every MTA mode, the flight cancellation rate, and the comparison with a normal day described next**. Every later step reads from this table. This is the end of our data processing part, which honestly took the most time.
 
-### 3. Comparing each day with a normal day
+### 3. The actual analysis of comparing each day with a normal day
 
 Ridership changes a lot by weekday and season, so each day is compared with similar days rather than with an overall average:
 

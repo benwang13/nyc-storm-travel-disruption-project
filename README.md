@@ -122,9 +122,6 @@ See [`results/summary.md`](results/summary.md) for every number, and `results/fi
 
 ## How to run it
 
-```bash
-pip install -r requirements.txt
-```
 
 **In VS Code or Jupyter:** open the two notebooks in order and click **Run All** in each.
 
@@ -133,14 +130,6 @@ pip install -r requirements.txt
 
 **From a terminal:** `python src/analyze.py` runs both steps at once.
 
-**To refresh the raw data later:** `python src/download_data.py --flights` downloads newer copies from the same sources.
-
-To test the pipeline on made-up numbers (never use these in the write-up):
-
-```bash
-python tests/make_fake_data.py tests/fake_raw
-python src/analyze.py --raw tests/fake_raw --out tests/fake_results
-```
 
 ## Repository layout
 
@@ -156,7 +145,7 @@ src/download_data.py     how the raw data was downloaded, for refreshing it
 tests/make_fake_data.py  fake data with the same layout as the real files
 ```
 
-## Ideas for a next step
+## Ideas for a next step (coming soon potentially...)
 
 - Add NYC 311 street-flooding complaints and FloodNet sensor data to show where in the city the flooding happened.
 - Use hourly subway entries (MTA hourly ridership) to see exactly when travel stopped and when it recovered.

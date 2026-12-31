@@ -27,7 +27,7 @@ All of it is public and free. The files are saved in `data/raw/` exactly as down
 
 ## Methodology
 
-The project runs in three stages: **get the data** (`data/raw/`), **process it** into clean daily tables (`01_process_data.ipynb` → `data/processed/`), and **analyze it** (`02_analysis.ipynb` → `results/`). The code for every step is in `src/`, so each number in the results can be traced back to a raw file.
+The project runs in four stages: **get the data** (`data/raw/`), **process it** into clean daily tables (`01_process_data.ipynb` → `data/processed/`), **analyze it** (`02_analysis.ipynb` → `results/`), and **model it** (`03_model.ipynb`). The code for every step is in `src/`, so each number in the results can be traced back to a raw file.
 
 Here's the whole path at a glance:
 
@@ -47,6 +47,10 @@ Here's the whole path at a glance:
               │
               ▼
 4. RESULTS  storm table, rain vs. travel table, 6 charts, summary.md
+              │  03_model.ipynb
+              ▼
+5. MODEL    machine learning models that predict each day's drop from the
+            weather, scored on 2026; 3 more charts and model_summary.md
 ```
 
 ### 1. Getting the data
@@ -90,6 +94,15 @@ Ridership changes a lot by weekday and season, so each day is compared with simi
 - **Long-term context:** the days per year with 1"+ and 2"+ of rain at Central Park, by decade since 1900.
 - **Charts and summary:** six figures in `results/figures/`, and `results/summary.md`, which `02_analysis.ipynb` writes with every number quoted below.
 
+### 5. Modeling: can the weather predict the drop?
+
+`03_model.ipynb` (code in `src/model.py`) trains models on the same combined daily table to predict how far each mode falls below normal on a given day.
+
+- **Inputs:** only things you'd know ahead of time: today's rain and snow, yesterday's rain and snow, snow over the last 3 days, the strongest wind gust, the day of the week, the month, and whether it's a holiday.
+- **A fair target:** the analysis above compares each day with the weeks before *and after* it, but a forecast can't see the future. So for the model, "normal" uses only the same weekday in the 4 weeks before.
+- **Train and test:** the models learn from 2022–2025 (1,412 days) and are tested on 2026 (352 days), a year they never saw. 2026 is a hard test, because it has two 11-inch snowstorms, bigger than any storm in the training years.
+- **Four models:** "no change" (always predicts a normal day, the floor to beat), linear regression, random forest, and gradient boosting. Each is scored by its average error in percentage points, on all days, on rainy or snowy days, and on the five 2026 storm days.
+
 ## Results
 
 See [`results/summary.md`](results/summary.md) for every number, and `results/figures/`:
@@ -102,6 +115,9 @@ See [`results/summary.md`](results/summary.md) for every number, and `results/fi
 | `fig4_biggest_storm_closeup.png` | The three weeks around the biggest rain storm |
 | `fig5_airport_cancellations.png` | Extra flight cancellations at JFK, LGA and EWR on storm days |
 | `fig6_central_park_heavy_rain.png` | 2-inch rain days per year at Central Park, by decade |
+| `fig7_model_comparison.png` | Each model's error on rainy and snowy days in 2026 |
+| `fig8_feature_importance.png` | Which inputs matter most to the subway forecast |
+| `fig9_predicted_vs_actual.png` | Predicted vs. actual subway ridership for every day of 2026 |
 
 ### Key findings
 
@@ -111,6 +127,16 @@ See [`results/summary.md`](results/summary.md) for every number, and `results/fi
 
 3. **Buses feel rain the most.** On weekdays with 2 or more inches of rain, bus ridership fell twice as much as subway ridership (12% vs. 6%). Bus riders wait outside and buses get stuck in flooded streets, so rain hits them first.
 
+### Modeling results
+
+See [`results/model_summary.md`](results/model_summary.md) for every model's score.
+
+1. **All three models beat guessing "normal," especially on bad-weather days.** On rainy and snowy days in 2026, guessing a normal day was off by 17 points on average for the subway. Linear regression cut that to 8 points, and gradient boosting to 10.
+
+2. **The tree models couldn't predict a storm bigger than any they'd seen.** On Feb 23, 2026 (11 inches of snow), subway ridership fell 78%. Linear regression predicted −48%, gradient boosting −26% and random forest −18%. Tree models can only predict values like the ones they learned from, and the biggest snowstorm in the training years was 7 inches. The straight line keeps going, so it got closer. For everyday rain, all the models were close: on Aug 3 and Aug 20, 2026, every model came within 3 points.
+
+3. **Holidays and time of year matter most day to day, and snow matters most among the weather inputs.** That fits the main finding that snow, not rain, is what really disrupts travel.
+
 ## Limits
 
 - **Daily totals hide timing.** A storm that peaks at 3 a.m. and one that peaks at rush hour look the same in daily data, and some storms do most of their damage the next day (the storm table includes the next day too).
@@ -118,17 +144,19 @@ See [`results/summary.md`](results/summary.md) for every number, and `results/fi
 - **Ridership falls for several reasons at once.** Service suspensions, people choosing to stay home, school closures and remote work all show up together. This project measures the total effect, not the cause.
 - **MTA figures are estimates.** The MTA estimates daily ridership from fare data, and its methods change over time.
 - **2022 and later only.** Earlier years are dominated by the pandemic.
+- **Few big storms to learn from.** The models trained on only two big snowstorms, so their storm-day predictions are rough. More years of data would help most.
 - **The Central Park record is one station.** It shows how often heavy rain days happen there; it is not by itself proof of a climate trend or of what caused any storm.
 
 ## How to run it
 
 
-**In VS Code or Jupyter:** open the two notebooks in order and click **Run All** in each.
+**In VS Code or Jupyter:** open the three notebooks in order and click **Run All** in each.
 
 1. `01_process_data.ipynb` reads the raw data in `data/raw/`, cleans it into tidy daily tables in `data/processed/`, and picks the storms.
 2. `02_analysis.ipynb` measures each storm's effect, draws the charts, and writes `results/summary.md`.
+3. `03_model.ipynb` trains and scores the prediction models and writes `results/model_summary.md`.
 
-**From a terminal:** `python src/analyze.py` runs both steps at once.
+**From a terminal:** `python src/analyze.py` runs steps 1 and 2 at once. The modeling step runs in its notebook.
 
 
 ## Repository layout
@@ -136,11 +164,13 @@ See [`results/summary.md`](results/summary.md) for every number, and `results/fi
 ```
 01_process_data.ipynb    step 1: clean raw data into daily tables, pick storms
 02_analysis.ipynb        step 2: storm effects, charts, summary
+03_model.ipynb           step 3: machine learning models that predict the drop
 data/raw/                data as downloaded, plus SOURCES.md with every link
 data/processed/          cleaned daily tables (weather, MTA, flights, storms)
 results/                 charts, tables and summary.md
 src/config.py            thresholds, stations, download links, colors
 src/analyze.py           the cleaning, analysis and chart code the notebooks use
+src/model.py             the modeling code
 src/download_data.py     how the raw data was downloaded, for refreshing it
 tests/make_fake_data.py  fake data with the same layout as the real files
 ```

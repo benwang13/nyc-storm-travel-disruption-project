@@ -104,7 +104,9 @@ def _mode_key(name):
         return "metro_north"
     if "bridge" in t or "tunnel" in t or t.strip() in ("bt", "b&t"):
         return "bridges_tunnels"
-    if "cbd" in t or "congestion" in t or "crz" in t:
+    if "crz" in t:
+        return "crz_entries"
+    if "cbd" in t or "congestion" in t:
         return "cbd_entries"
     if "bus" in t:
         return "bus"
@@ -264,7 +266,7 @@ def anomalies(mta, weather, flights=None):
     wet = weather.index[(weather["rain_max_in"] >= C.WET_DAY_RAIN_IN) |
                         (weather["snow_in"] >= C.WET_DAY_SNOW_IN)]
     excl = holidays().union(wet)
-    out = pd.DataFrame(index=mta.index)
+    out = mta.copy()          # the daily counts themselves
     for col in mta.columns:
         b = baseline(mta[col], excl)
         out[f"{col}_base"] = b
@@ -277,7 +279,7 @@ def anomalies(mta, weather, flights=None):
     out = out.join(weather, how="left")
     out["holiday"] = out.index.isin(holidays())
     out["weekday"] = out.index.dayofweek < 5
-    return out
+    return out[out.index >= C.DATA_START]
 
 
 # =============================================================== tables
